@@ -19,6 +19,9 @@
     --line: #e8dbc9;
     --shadow: 0 1px 2px rgba(42,22,32,0.06), 0 12px 28px rgba(42,22,32,0.10);
     --wa: #3fa04a;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
     color-scheme: light;
   }
 
@@ -78,34 +81,45 @@
   @media (min-width: 1000px) { .picker-list { gap: 16px; } }
   .picker-item {
     display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
-    background: var(--creme-card); border: 1px solid var(--line); border-radius: 3px;
+    background: var(--creme-card); border: 1px solid var(--line); border-radius: var(--radius-md);
     padding: 14px 6px; cursor: pointer; min-height: 44px;
   }
   .picker-item.active { border-color: var(--ameixa); box-shadow: inset 0 2px 0 var(--ameixa); }
   .picker-icon { width: 28px; height: 28px; }
   .picker-name { font-weight: 700; font-size: 12.5px; }
   .picker-from { font-size: 10px; color: var(--ink-soft); }
+  .picker-desc-preview { display: none; }
 
-  .detail { background: var(--creme-card); border: 1px solid var(--line); border-radius: 3px; padding: 22px 20px; box-shadow: var(--shadow); margin-top: 16px; transition: height 0.2s ease; overflow: hidden; }
+  .detail { background: var(--creme-card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 20px; box-shadow: var(--shadow); margin-top: 16px; transition: height 0.2s ease; overflow: hidden; }
+  /* Desktop: sabores viram uma faixa horizontal única no topo (cards mais ricos, com descrição),
+     e o detalhe ocupa a largura toda logo abaixo — evita o vão vazio de um layout em 2 colunas
+     onde a coluna de sabores é sempre mais curta que a de detalhe. */
   @media (min-width: 1000px) {
-    .picker-detail-layout { display: grid; grid-template-columns: 360px 1fr; gap: 32px; align-items: start; }
-    .picker-list { grid-template-columns: repeat(3, 1fr); max-width: none; margin: 0; }
-    .detail { margin-top: 0; position: sticky; top: 24px; padding: 34px 38px; }
+    .picker-list { grid-template-columns: repeat(3, 1fr); max-width: none; margin: 0 0 20px; gap: 20px; }
+    .picker-item {
+      flex-direction: row; text-align: left; align-items: flex-start; gap: 14px;
+      padding: 22px 24px; min-height: 96px;
+    }
+    .picker-icon { width: 34px; height: 34px; flex: 0 0 auto; margin-top: 2px; }
+    .picker-name { font-size: 15px; }
+    .picker-from { font-size: 11.5px; margin-top: 2px; }
+    .picker-desc-preview { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 4px; line-height: 1.4; }
+    .detail { margin-top: 0; padding: 34px 40px; max-width: none; }
   }
   @media (min-width: 1300px) {
-    .picker-detail-layout { grid-template-columns: 400px 1fr; gap: 40px; }
-    .detail { max-width: 620px; }
+    .picker-list { gap: 24px; }
+    .detail { padding: 40px 48px; }
   }
   .detail-name { font-size: 21px; color: var(--ameixa); margin-bottom: 8px; }
-  .detail-desc { font-size: 13.5px; color: var(--ink); max-width: 46ch; }
+  .detail-desc { font-size: 13.5px; color: var(--ink); max-width: 62ch; }
   @media (min-width: 1000px) {
-    .detail-name { font-size: 27px; }
-    .detail-desc { font-size: 16px; max-width: 44ch; }
+    .detail-name { font-size: 26px; }
+    .detail-desc { font-size: 15.5px; max-width: 68ch; }
   }
 
   .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; max-width: 46ch; }
   @media (min-width: 1000px) { .chip-row { max-width: 44ch; } .chip { font-size: 12.5px; padding: 7px 13px; } }
-  .chip { font-size: 11px; color: var(--ink); background: var(--creme); border: 1px solid var(--line); padding: 6px 11px; border-radius: 3px; display: flex; align-items: center; gap: 5px; }
+  .chip { font-size: 11px; color: var(--ink); background: var(--creme); border: 1px solid var(--line); padding: 6px 11px; border-radius: var(--radius-sm); display: flex; align-items: center; gap: 5px; }
   .chip .chip-label { color: var(--ink-soft); }
   .chip.lacto { border-color: var(--dourado); color: var(--dourado); background: transparent; }
   .method-note { font-size: 12px; color: var(--ink-soft); font-style: italic; font-family: 'Playfair Display', serif; margin: -8px 0 16px; padding-left: 2px; }
@@ -113,7 +127,7 @@
   .field-label { font-size: 10.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 9px; }
   .size-row { display: flex; gap: 8px; margin-bottom: 18px; max-width: 420px; }
   @media (min-width: 1000px) { .size-row { max-width: 460px; } .size-pill { padding: 13px 8px; font-size: 13.5px; } }
-  .size-pill { flex: 1; text-align: center; padding: 11px 6px; border-radius: 3px; border: 1px solid var(--line); background: var(--creme); cursor: pointer; font-size: 12.5px; min-height: 44px; }
+  .size-pill { flex: 1; text-align: center; padding: 11px 6px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--creme); cursor: pointer; font-size: 12.5px; min-height: 44px; }
   .size-pill .sp-label { font-weight: 700; display: block; }
   .size-pill .sp-price { font-size: 11px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .size-pill.active { border-color: var(--caramelo); background: var(--caramelo-fill); }
@@ -130,14 +144,14 @@
   .order-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); flex-wrap: wrap; }
   .order-total { font-size: 11px; color: var(--ink-soft); }
   .order-total strong { display: block; font-size: 20px; color: var(--caramelo); font-family: 'Playfair Display', serif; }
-  .order-wa { display: inline-flex; align-items: center; gap: 8px; background: var(--wa); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 12px 16px; border-radius: 3px; white-space: nowrap; border: none; cursor: pointer; min-height: 44px; }
+  .order-wa { display: inline-flex; align-items: center; gap: 8px; background: var(--wa); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 12px 16px; border-radius: var(--radius-md); white-space: nowrap; border: none; cursor: pointer; min-height: 44px; }
   .order-wa svg { width: 15px; height: 15px; fill: #fff; }
 
   /* ---------------- Combos ---------------- */
   .combo-list { display: flex; flex-direction: column; gap: 10px; }
   @media (min-width: 700px) { .combo-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; } }
   @media (min-width: 1000px) { .combo-list { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
-  .combo-card { display: flex; gap: 12px; align-items: center; background: var(--creme-card); border: 1px solid var(--line); border-radius: 3px; padding: 13px 14px; }
+  .combo-card { display: flex; gap: 12px; align-items: center; background: var(--creme-card); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 13px 14px; }
   .combo-icon { flex: 0 0 auto; width: 30px; height: 30px; }
   .combo-info { flex: 1; min-width: 0; }
   .combo-name { font-weight: 700; font-size: 13.5px; }
@@ -146,14 +160,27 @@
   .combo-cta { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--wa); display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; }
 
   footer {
-    background-color: #3D1C29; color: #FBF1E4; text-align: center; padding: 30px 20px 26px; margin-top: 10px;
+    background-color: #3D1C29; color: #FBF1E4; text-align: center; padding: 36px 20px 28px; margin-top: 10px;
     background-image: repeating-linear-gradient(112deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 13px);
   }
+  .footer-ornament { width: 100px; margin: 0 auto 18px; opacity: 0.8; }
+  .footer-ornament svg { width: 100%; height: auto; }
   .footer-tagline { font-size: 17px; color: #FBF1E4; }
-  .footer-links { display: flex; justify-content: center; gap: 16px; margin-top: 14px; font-size: 13px; }
-  .footer-links a { color: #d9c48f; text-decoration: none; font-weight: 600; }
-  .footer-meta { margin-top: 12px; font-size: 11.5px; color: #FBF1E4; opacity: 0.85; }
-  @media (min-width: 700px) { footer { padding: 40px 20px 32px; } .footer-tagline { font-size: 19px; } }
+  .footer-links { display: flex; justify-content: center; gap: 12px; margin-top: 18px; font-size: 13px; flex-wrap: wrap; }
+  .footer-links a {
+    display: inline-flex; align-items: center; gap: 7px; color: #FBF1E4; text-decoration: none; font-weight: 600;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(217,196,143,0.35); border-radius: var(--radius-md);
+    padding: 9px 16px; transition: background 0.15s;
+  }
+  .footer-links a:hover { background: rgba(255,255,255,0.14); }
+  .footer-links a svg { width: 15px; height: 15px; fill: #d9c48f; flex: 0 0 auto; }
+  .footer-meta { margin-top: 22px; font-size: 11.5px; color: #FBF1E4; opacity: 0.75; }
+  @media (min-width: 700px) {
+    footer { padding: 46px 20px 36px; }
+    .footer-tagline { font-size: 19px; }
+    .footer-links { gap: 16px; }
+    .footer-links a { padding: 10px 20px; font-size: 14px; }
+  }
 
   .fab { position: fixed; right: 18px; bottom: 18px; z-index: 50; display: flex; align-items: center; gap: 8px; background: var(--wa); color: #fff; text-decoration: none; padding: 13px 18px 13px 14px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,0.3); font-weight: 700; font-size: 13px; }
   .fab svg { width: 18px; height: 18px; fill: #fff; }
@@ -258,10 +285,8 @@ const CARDAPIO_DATA = {
         <h2 class="section-title">Sabor, depois tamanho</h2>
       </div>
 
-      <div class="picker-detail-layout">
-        <div class="picker-list" id="pickerList"></div>
-        <div class="detail" id="detailPanel"></div>
-      </div>
+      <div class="picker-list" id="pickerList"></div>
+      <div class="detail" id="detailPanel"></div>
     </section>
   </div>
 
@@ -281,6 +306,7 @@ const CARDAPIO_DATA = {
 </main>
 
 <footer>
+  <div class="footer-ornament" id="footerOrnament"></div>
   <p class="footer-tagline"><em id="footerTagline"></em></p>
   <div class="footer-links" id="footerLinks"></div>
   <div class="footer-meta" id="footerMeta"></div>
@@ -354,6 +380,7 @@ const CARDAPIO_DATA = {
         <div>
           <div class="picker-name">${s.nome}</div>
           <div class="picker-from">a partir de ${brl(s.tamanhos[0].preco)}</div>
+          <div class="picker-desc-preview">${s.descricao}</div>
         </div>
       </button>
     `).join('');
@@ -472,11 +499,15 @@ const CARDAPIO_DATA = {
     card.appendChild(a);
   });
 
+  const instagramIconSvg = `<svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.97.24 2.43.4a4.9 4.9 0 0 1 1.77 1.15c.5.5.87 1.1 1.15 1.77.16.46.35 1.26.4 2.43.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.24 1.97-.4 2.43a4.9 4.9 0 0 1-1.15 1.77 4.9 4.9 0 0 1-1.77 1.15c-.46.16-1.26.35-2.43.4-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.97-.24-2.43-.4a4.9 4.9 0 0 1-1.77-1.15 4.9 4.9 0 0 1-1.15-1.77c-.16-.46-.35-1.26-.4-2.43C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.24-1.97.4-2.43a4.9 4.9 0 0 1 1.15-1.77A4.9 4.9 0 0 1 5.6 1.8c.46-.16 1.26-.35 2.43-.4C9.3 1.34 9.68 1.33 12 1.33m0 1.8c-3.14 0-3.5.01-4.74.07-1.03.05-1.6.22-1.97.36-.5.19-.85.42-1.22.79-.37.37-.6.72-.79 1.22-.14.37-.31.94-.36 1.97-.06 1.24-.07 1.6-.07 4.74s.01 3.5.07 4.74c.05 1.03.22 1.6.36 1.97.19.5.42.85.79 1.22.37.37.72.6 1.22.79.37.14.94.31 1.97.36 1.24.06 1.6.07 4.74.07s3.5-.01 4.74-.07c1.03-.05 1.6-.22 1.97-.36.5-.19.85-.42 1.22-.79.37-.37.6-.72.79-1.22.14-.37.31-.94.36-1.97.06-1.24.07-1.6.07-4.74s-.01-3.5-.07-4.74c-.05-1.03-.22-1.6-.36-1.97a3.1 3.1 0 0 0-.79-1.22 3.1 3.1 0 0 0-1.22-.79c-.37-.14-.94-.31-1.97-.36-1.24-.06-1.6-.07-4.74-.07M12 6.87A5.13 5.13 0 1 1 6.87 12 5.13 5.13 0 0 1 12 6.87m0 1.8A3.33 3.33 0 1 0 15.33 12 3.33 3.33 0 0 0 12 8.67m5.34-3.5a1.2 1.2 0 1 1-1.2-1.2 1.2 1.2 0 0 1 1.2 1.2"/></svg>`;
+  const whatsappIconSvg = `<svg viewBox="0 0 24 24"><path d="M17.6 6.3A8.9 8.9 0 0 0 12.1 3.6 8.9 8.9 0 0 0 3.5 12a8.8 8.8 0 0 0 1.2 4.5L3.4 20.6l4.2-1.1a8.9 8.9 0 0 0 4.5 1.2h0a8.9 8.9 0 0 0 8.9-8.9 8.8 8.8 0 0 0-3.4-6.5z"/></svg>`;
+
+  document.getElementById('footerOrnament').innerHTML = ornamentSvg('dourado-light');
   document.getElementById('footerTagline').textContent = D.marca.tagline;
   document.getElementById('footerMeta').textContent = D.rodape;
   document.getElementById('footerLinks').innerHTML =
-    `<a href="https://instagram.com/${D.marca.instagram.replace('@','')}" target="_blank" rel="noopener">${D.marca.instagram}</a>` +
-    `<a href="${wa('Oi! Vim pelo cardápio e queria fazer um pedido.')}" target="_blank" rel="noopener">WhatsApp</a>`;
+    `<a href="https://instagram.com/${D.marca.instagram.replace('@','')}" target="_blank" rel="noopener">${instagramIconSvg}${D.marca.instagram}</a>` +
+    `<a href="${wa('Oi! Vim pelo cardápio e queria fazer um pedido.')}" target="_blank" rel="noopener">${whatsappIconSvg}WhatsApp</a>`;
   document.getElementById('fabWa').href = wa('Oi! Vim pelo cardápio e queria fazer um pedido.');
 
   renderPicker();
