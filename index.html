@@ -111,11 +111,23 @@
     .picker-from { font-size: 11.5px; margin-top: 2px; }
     .picker-desc-preview { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 4px; line-height: 1.4; }
     .detail { margin-top: 0; padding: 34px 40px; max-width: none; }
+    /* O selo da marca preenche o espaço sobrando ao lado do texto, em vez de deixar vazio */
+    .detail-wrap { display: grid; grid-template-columns: 1fr 260px; gap: 0; align-items: stretch; }
+    .detail-visual {
+      display: flex; align-items: center; justify-content: center; padding: 40px 32px;
+      background: var(--ameixa); border-radius: 0 var(--radius-lg) var(--radius-lg) 0; margin: 0 0 0 -1px;
+      background-image: repeating-linear-gradient(112deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 13px);
+    }
+    .detail-visual img { width: 160px; height: 160px; border-radius: 50%; box-shadow: 0 10px 24px rgba(0,0,0,0.3); }
+    .detail { border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
   }
   @media (min-width: 1300px) {
     .picker-list { gap: 24px; }
     .detail { padding: 40px 48px; }
+    .detail-wrap { grid-template-columns: 1fr 320px; }
+    .detail-visual img { width: 200px; height: 200px; }
   }
+  .detail-visual { display: none; }
   .detail-name { font-size: 21px; color: var(--ameixa); margin-bottom: 8px; }
   .detail-desc { font-size: 13.5px; color: var(--ink); max-width: 62ch; }
   @media (min-width: 1000px) {
@@ -154,14 +166,20 @@
   .switch.on::after { transform: translateX(16px); }
 
   .order-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
     margin-top: 4px; padding: 16px 18px; border-radius: var(--radius-md);
     background: var(--ameixa-fill); flex-wrap: wrap; max-width: 460px;
   }
-  .order-total { font-size: 11px; color: var(--ink-soft); }
-  .order-total strong { display: block; font-size: 20px; color: var(--caramelo); font-family: 'Playfair Display', serif; }
-  .order-wa { display: inline-flex; align-items: center; gap: 8px; background: var(--wa); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 12px 16px; border-radius: var(--radius-md); white-space: nowrap; border: none; cursor: pointer; min-height: 44px; }
+  .order-total { font-size: 11.5px; color: var(--ink-soft); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .order-total strong { display: block; font-size: 22px; color: var(--caramelo); font-family: 'Montserrat', sans-serif; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .order-wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--wa); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 12px 16px; border-radius: var(--radius-md); white-space: nowrap; border: none; cursor: pointer; min-height: 44px; }
   .order-wa svg { width: 15px; height: 15px; fill: #fff; }
+  /* Em telas bem estreitas, o botão quebra pra baixo do total — quando isso acontece,
+     ele deve ocupar a largura toda em vez de ficar "flutuando" menor com espaço estranho. */
+  @media (max-width: 380px) {
+    .order-bar { flex-direction: column; align-items: stretch; }
+    .order-wa { width: 100%; margin-top: 4px; }
+  }
 
   /* ---------------- Combos ---------------- */
   .combo-list { display: flex; flex-direction: column; gap: 10px; }
@@ -172,7 +190,7 @@
   .combo-info { flex: 1; min-width: 0; }
   .combo-name { font-weight: 700; font-size: 13.5px; }
   .combo-comp { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
-  .combo-price { font-weight: 700; color: var(--caramelo); font-size: 14px; margin-top: 4px; font-family: 'Playfair Display', serif; }
+  .combo-price { font-weight: 800; color: var(--caramelo); font-size: 15px; margin-top: 4px; font-family: 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; }
   .combo-cta { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--wa); display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; }
 
   footer {
@@ -322,7 +340,10 @@ const CARDAPIO_DATA = {
       </div>
 
       <div class="picker-list" id="pickerList"></div>
-      <div class="detail" id="detailPanel"></div>
+      <div class="detail-wrap">
+        <div class="detail" id="detailPanel"></div>
+        <div class="detail-visual" id="detailVisual" aria-hidden="true"></div>
+      </div>
     </section>
   </div>
 
@@ -545,6 +566,16 @@ const CARDAPIO_DATA = {
     `<a href="https://instagram.com/${D.marca.instagram.replace('@','')}" target="_blank" rel="noopener">${instagramIconSvg}${D.marca.instagram}</a>` +
     `<a href="${wa('Oi! Vim pelo cardápio e queria fazer um pedido.')}" target="_blank" rel="noopener">${whatsappIconSvg}WhatsApp</a>`;
   document.getElementById('fabWa').href = wa('Oi! Vim pelo cardápio e queria fazer um pedido.');
+
+  // Clona o selo já carregado (evita duplicar o base64 da imagem no HTML) para preencher
+  // o espaço visual ao lado do painel de detalhe em telas grandes.
+  const sealSrc = document.querySelector('.seal')?.getAttribute('src');
+  if (sealSrc) {
+    const img = document.createElement('img');
+    img.src = sealSrc;
+    img.alt = '';
+    document.getElementById('detailVisual').appendChild(img);
+  }
 
   renderPicker();
   renderDetail();
