@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 
-  /* Paleta oficial — brandbook_veluta_doces.pdf, seção 3 */
+  /* Paleta oficial — brandbook_veluta_doces.pdf, seção 3 (fixa, sem variação por dark mode) */
   :root {
     --ameixa: #5C2A3E; --ameixa-deep: #3D1C29; --ameixa-soft: #7a4258; --ameixa-fill: #efe1e7;
     --caramelo: #B6661C; --caramelo-fill: #f7e3cd;
@@ -19,27 +19,7 @@
     --line: #e8dbc9;
     --shadow: 0 1px 2px rgba(42,22,32,0.06), 0 12px 28px rgba(42,22,32,0.10);
     --wa: #3fa04a;
-    color-scheme: light dark;
-  }
-  :root:not([data-theme="light"]) {
-    @media (prefers-color-scheme: dark) {
-      --ameixa: #dba0b6; --ameixa-deep: #241017; --ameixa-soft: #a3627d; --ameixa-fill: #3a2530;
-      --caramelo: #e0973f; --caramelo-fill: #3a2c17;
-      --dourado: #d4b568; --dourado-light: #8a7245;
-      --creme: #17100f; --creme-card: #241a18;
-      --ink: #f1e2e8; --ink-soft: #c6adb9;
-      --line: #40302f;
-      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 14px 32px rgba(0,0,0,0.45);
-    }
-  }
-  :root[data-theme="dark"] {
-    --ameixa: #dba0b6; --ameixa-deep: #241017; --ameixa-soft: #a3627d; --ameixa-fill: #3a2530;
-    --caramelo: #e0973f; --caramelo-fill: #3a2c17;
-    --dourado: #d4b568; --dourado-light: #8a7245;
-    --creme: #17100f; --creme-card: #241a18;
-    --ink: #f1e2e8; --ink-soft: #c6adb9;
-    --line: #40302f;
-    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 14px 32px rgba(0,0,0,0.45);
+    color-scheme: light;
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -106,7 +86,7 @@
   .picker-name { font-weight: 700; font-size: 12.5px; }
   .picker-from { font-size: 10px; color: var(--ink-soft); }
 
-  .detail { background: var(--creme-card); border: 1px solid var(--line); border-radius: 3px; padding: 22px 20px; box-shadow: var(--shadow); margin-top: 16px; }
+  .detail { background: var(--creme-card); border: 1px solid var(--line); border-radius: 3px; padding: 22px 20px; box-shadow: var(--shadow); margin-top: 16px; transition: height 0.2s ease; overflow: hidden; }
   @media (min-width: 1000px) {
     .picker-detail-layout { display: grid; grid-template-columns: 360px 1fr; gap: 32px; align-items: start; }
     .picker-list { grid-template-columns: repeat(3, 1fr); max-width: none; margin: 0; }
@@ -179,8 +159,8 @@
   .fab svg { width: 18px; height: 18px; fill: #fff; }
 
   @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: riseIn 0.3s ease both; }
-    @keyframes riseIn { from { opacity: 0; transform: translateY(6px);} to { opacity:1; transform:translateY(0);} }
+    .reveal { animation: fadeIn 0.18s ease both; }
+    @keyframes fadeIn { from { opacity: 0.4; } to { opacity: 1; } }
   }
 </style>
 </head>
@@ -256,7 +236,7 @@ const CARDAPIO_DATA = {
   ],
 
   semLactoseTexto: "A mesma receita, feita com leite condensado e leite sem lactose.",
-  combosDesc: "Para provar mais de um sabor, ou para levar quando a mesa é grande.",
+  combosDesc: "Para provar mais de um sabor ou para levar quando a mesa é grande.",
   rodape: "Encomendas com antecedência · Pix ou dinheiro na entrega"
 };
 </script>
@@ -390,6 +370,11 @@ const CARDAPIO_DATA = {
     const s = getSabor();
     const t = getTamanho();
     const panel = document.getElementById('detailPanel');
+
+    // Mede a altura atual para animar suavemente até a nova altura (evita o "salto" ao trocar sabor/tamanho)
+    const startHeight = panel.getBoundingClientRect().height;
+    panel.style.height = startHeight + 'px';
+
     panel.classList.remove('reveal'); void panel.offsetWidth; panel.classList.add('reveal');
     panel.innerHTML = `
       <div class="detail-name">${s.nome}</div>
@@ -428,6 +413,21 @@ const CARDAPIO_DATA = {
     if (s.semLactoseDisponivel) {
       document.getElementById('lactoseToggle').addEventListener('click', () => { state.semLactose = !state.semLactose; renderDetail(); });
     }
+
+    // Anima da altura antiga até a nova altura natural do conteúdo, depois libera para 'auto'
+    // (mantém responsivo caso a janela seja redimensionada depois).
+    requestAnimationFrame(() => {
+      const endHeight = panel.scrollHeight;
+      requestAnimationFrame(() => {
+        panel.style.height = endHeight + 'px';
+      });
+    });
+    panel.addEventListener('transitionend', function onEnd(ev) {
+      if (ev.propertyName === 'height') {
+        panel.style.height = 'auto';
+        panel.removeEventListener('transitionend', onEnd);
+      }
+    });
   }
 
   function renderSizeRow() {
