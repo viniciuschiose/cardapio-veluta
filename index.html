@@ -340,6 +340,7 @@ const CARDAPIO_DATA = {
   }
 
   let state = { saborId: D.sabores[0].id, tamanhoId: "500g", semLactose: false };
+  let panelRenderToken = 0;
   function getSabor() { return D.sabores.find(s => s.id === state.saborId); }
   function getTamanho() { return getSabor().tamanhos.find(t => t.id === state.tamanhoId); }
   function surcharge() { return state.semLactose ? (D.semLactoseSurcharge[state.tamanhoId] || 0) : 0; }
@@ -416,18 +417,23 @@ const CARDAPIO_DATA = {
 
     // Anima da altura antiga até a nova altura natural do conteúdo, depois libera para 'auto'
     // (mantém responsivo caso a janela seja redimensionada depois).
+    // renderToken evita que uma transição antiga (de um clique anterior) libere a altura
+    // no momento errado se o usuário clicar várias vezes seguidas rapidamente.
+    const myToken = ++panelRenderToken;
     requestAnimationFrame(() => {
+      if (myToken !== panelRenderToken) return;
       const endHeight = panel.scrollHeight;
       requestAnimationFrame(() => {
+        if (myToken !== panelRenderToken) return;
         panel.style.height = endHeight + 'px';
       });
     });
-    panel.addEventListener('transitionend', function onEnd(ev) {
-      if (ev.propertyName === 'height') {
-        panel.style.height = 'auto';
-        panel.removeEventListener('transitionend', onEnd);
-      }
-    });
+    const releaseHeight = () => {
+      if (myToken !== panelRenderToken) return;
+      panel.style.height = 'auto';
+    };
+    panel.addEventListener('transitionend', releaseHeight, { once: true });
+    setTimeout(releaseHeight, 260); // rede de segurança: cobre o caso de startHeight === endHeight (transitionend não dispara)
   }
 
   function renderSizeRow() {
