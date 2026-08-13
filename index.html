@@ -215,14 +215,24 @@
   .combo-info { flex: 1; min-width: 0; }
   .combo-name { font-weight: 700; font-size: var(--fs-md); }
   .combo-price { font-weight: 800; color: var(--caramelo); font-size: var(--fs-lg); margin-top: 2px; font-family: 'Montserrat', sans-serif; font-variant-numeric: tabular-nums; }
-  .combo-picker { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  .combo-sabor-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .combo-picker { display: flex; flex-direction: column; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .combo-sabor-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .combo-sabor-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .combo-sabor-nome { font-size: var(--fs-base); color: var(--ink); }
+  .combo-lactose-toggle { display: flex; align-items: center; gap: 6px; }
+  .combo-lactose-toggle.disabled { opacity: 0.4; }
+  .combo-lactose-label { font-size: var(--fs-2xs); color: var(--ink-soft); }
+  .switch-sm { flex: 0 0 auto; width: 30px; height: 18px; border-radius: 999px; background: var(--line); position: relative; transition: background 0.15s; cursor: pointer; }
+  .switch-sm::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.15s; }
+  .switch-sm.on { background: var(--ameixa); }
+  .switch-sm.on::after { transform: translateX(12px); }
+  .switch-sm.disabled { pointer-events: none; opacity: 0.5; }
   .qty-stepper-sm .qty-btn { width: 30px; height: 30px; font-size: var(--fs-lg); }
   .qty-stepper-sm .qty-value { min-width: 20px; font-size: var(--fs-base); }
   .combo-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .combo-count { font-size: var(--fs-xs); color: var(--ink-soft); font-weight: 600; }
   .combo-count.ok { color: var(--wa); }
+  .combo-lactose-note { font-size: var(--fs-2xs); color: var(--ink-soft); }
   .combo-add-btn {
     background: var(--wa); color: #fff; border: none; border-radius: var(--radius-sm);
     padding: 9px 18px; font-weight: 700; font-size: var(--fs-xs); cursor: pointer;
@@ -382,18 +392,6 @@ const CARDAPIO_DATA = {
       ]
     },
     {
-      id:"ninho",
-      nome:"Ninho",
-      icone:"onda", corIcone:"ameixa-soft",
-      descricao:"Bem sedoso, feito com leite em pó. O gosto de leite fica limpo na colher, sem disputar espaço com a calda.",
-      semLactoseDisponivel:true,
-      tamanhos:[
-        { id:"mini", label:"Mini", peso:"100g", preco:12.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
-        { id:"500g", label:"500g", peso:"500g", preco:40.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
-        { id:"1kg", label:"1kg", peso:"1000g", preco:78.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" }
-      ]
-    },
-    {
       id:"4leites",
       nome:"4 Leites",
       icone:"camadas", corIcone:"dourado",
@@ -403,6 +401,18 @@ const CARDAPIO_DATA = {
         { id:"mini", label:"Mini", peso:"100g", preco:12.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
         { id:"500g", label:"500g", peso:"500g", preco:37.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
         { id:"1kg", label:"1kg", peso:"1000g", preco:72.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" }
+      ]
+    },
+    {
+      id:"ninho",
+      nome:"Ninho",
+      icone:"onda", corIcone:"ameixa-soft",
+      descricao:"Bem sedoso, feito com leite em pó. O gosto de leite fica limpo na colher, sem disputar espaço com a calda.",
+      semLactoseDisponivel:true,
+      tamanhos:[
+        { id:"mini", label:"Mini", peso:"100g", preco:12.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
+        { id:"500g", label:"500g", peso:"500g", preco:40.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
+        { id:"1kg", label:"1kg", peso:"1000g", preco:78.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" }
       ]
     }
   ],
@@ -530,8 +540,8 @@ const CARDAPIO_DATA = {
   }
   function formatComposicao(composicaoObj) {
     return Object.entries(composicaoObj)
-      .filter(([, qtd]) => qtd > 0)
-      .map(([saborId, qtd]) => `${qtd} ${nomeSabor(saborId)}`)
+      .filter(([, item]) => item.qtd > 0)
+      .map(([saborId, item]) => `${item.qtd} ${nomeSabor(saborId)}${item.semLactose ? ' (sem lactose)' : ''}`)
       .join(' + ');
   }
 
@@ -687,12 +697,28 @@ const CARDAPIO_DATA = {
 
   document.getElementById('combosDesc').textContent = D.combosDesc;
 
-  // Estado de montagem de cada combo: { comboId: {saborId: qtd, ...} }
+  // Estado de montagem de cada combo: { comboId: { saborId: { qtd, semLactose }, ... } }
+  const miniSurcharge = D.semLactoseSurcharge?.mini || 0;
+
+  function comboStateInicial(c) {
+    const st = {};
+    D.sabores.forEach(s => {
+      st[s.id] = { qtd: c.composicaoSugerida[s.id] || 0, semLactose: false };
+    });
+    return st;
+  }
+
   let comboState = {};
-  D.combos.forEach(c => { comboState[c.id] = { ...c.composicaoSugerida }; });
+  D.combos.forEach(c => { comboState[c.id] = comboStateInicial(c); });
 
   function comboTotalEscolhido(comboId) {
-    return Object.values(comboState[comboId]).reduce((a, b) => a + b, 0);
+    return Object.values(comboState[comboId]).reduce((a, item) => a + item.qtd, 0);
+  }
+
+  function comboPrecoFinal(c) {
+    const extra = Object.values(comboState[c.id])
+      .reduce((a, item) => a + (item.semLactose ? item.qtd * miniSurcharge : 0), 0);
+    return c.preco + extra;
   }
 
   function renderCombos() {
@@ -700,26 +726,37 @@ const CARDAPIO_DATA = {
     el.innerHTML = D.combos.map(c => {
       const escolhido = comboTotalEscolhido(c.id);
       const completo = escolhido === c.qtd;
+      const precoFinal = comboPrecoFinal(c);
       return `
       <div class="combo-card reveal">
         <div class="combo-card-head">
           <div class="combo-icon">${icon('camadas', 'dourado')}</div>
           <div class="combo-info">
             <div class="combo-name">${c.nome}</div>
-            <div class="combo-price">${brl(c.preco)}</div>
+            <div class="combo-price">${brl(precoFinal)}</div>
           </div>
         </div>
         <div class="combo-picker">
-          ${D.sabores.map(s => `
+          ${D.sabores.map(s => {
+            const item = comboState[c.id][s.id];
+            const podeLactose = s.semLactoseDisponivel && item.qtd > 0;
+            return `
             <div class="combo-sabor-row">
-              <span class="combo-sabor-nome">${s.nome}</span>
+              <div class="combo-sabor-main">
+                <span class="combo-sabor-nome">${s.nome}</span>
+                ${s.semLactoseDisponivel ? `
+                <div class="combo-lactose-toggle ${podeLactose ? '' : 'disabled'}">
+                  <div class="switch-sm ${item.semLactose ? 'on' : ''} ${podeLactose ? '' : 'disabled'}" data-lactose-toggle data-combo="${c.id}" data-sabor="${s.id}"></div>
+                  <span class="combo-lactose-label">Sem lactose (+${brl(miniSurcharge)}/un.)</span>
+                </div>` : ''}
+              </div>
               <div class="qty-stepper qty-stepper-sm">
                 <button type="button" class="qty-btn" data-combo="${c.id}" data-sabor="${s.id}" data-delta="-1" aria-label="Diminuir ${s.nome}">−</button>
-                <span class="qty-value">${comboState[c.id][s.id] || 0}</span>
+                <span class="qty-value">${item.qtd}</span>
                 <button type="button" class="qty-btn" data-combo="${c.id}" data-sabor="${s.id}" data-delta="1" aria-label="Aumentar ${s.nome}">+</button>
               </div>
             </div>
-          `).join('')}
+          `; }).join('')}
         </div>
         <div class="combo-footer">
           <span class="combo-count ${completo ? 'ok' : ''}">${escolhido} de ${c.qtd} escolhidos</span>
@@ -731,12 +768,23 @@ const CARDAPIO_DATA = {
     el.querySelectorAll('.qty-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const comboId = btn.dataset.combo, saborId = btn.dataset.sabor, delta = Number(btn.dataset.delta);
-        const atual = comboState[comboId][saborId] || 0;
+        const item = comboState[comboId][saborId];
         const combo = D.combos.find(c => c.id === comboId);
         const totalAtual = comboTotalEscolhido(comboId);
         if (delta > 0 && totalAtual >= combo.qtd) return; // trava no total da caixa
-        if (delta < 0 && atual <= 0) return;
-        comboState[comboId][saborId] = atual + delta;
+        if (delta < 0 && item.qtd <= 0) return;
+        item.qtd += delta;
+        if (item.qtd === 0) item.semLactose = false;
+        renderCombos();
+      });
+    });
+
+    el.querySelectorAll('[data-lactose-toggle]').forEach(sw => {
+      sw.addEventListener('click', () => {
+        const comboId = sw.dataset.combo, saborId = sw.dataset.sabor;
+        const item = comboState[comboId][saborId];
+        if (item.qtd <= 0) return;
+        item.semLactose = !item.semLactose;
         renderCombos();
       });
     });
@@ -749,10 +797,10 @@ const CARDAPIO_DATA = {
           tipo: 'combo',
           comboId: c.id, comboNome: c.nome,
           composicao: { ...comboState[comboId] },
-          precoUnit: c.preco,
+          precoUnit: comboPrecoFinal(c),
           quantidade: 1,
         });
-        comboState[comboId] = { ...c.composicaoSugerida };
+        comboState[comboId] = comboStateInicial(c);
         renderCombos();
         renderCart();
         pulseCartFab();
