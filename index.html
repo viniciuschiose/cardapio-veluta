@@ -541,7 +541,7 @@ const CARDAPIO_DATA = {
   function formatComposicao(composicaoObj) {
     return Object.entries(composicaoObj)
       .filter(([, item]) => item.qtd > 0)
-      .map(([saborId, item]) => `${item.qtd} ${nomeSabor(saborId)}${item.semLactose ? ' (sem lactose)' : ''}`)
+      .map(([saborId, item]) => `${item.qtd}x ${nomeSabor(saborId)}${item.semLactose ? ' (sem lactose)' : ''}`)
       .join(' + ');
   }
 
@@ -890,7 +890,11 @@ const CARDAPIO_DATA = {
   }
 
   function sendCartWhatsApp() {
-    const linhas = cart.map(item => `• ${item.quantidade}x ${itemLabel(item)} — ${brl(item.precoUnit * item.quantidade)}`);
+    const linhas = cart.map(item => {
+      const principal = `• ${item.quantidade}x ${itemLabel(item)} — ${brl(item.precoUnit * item.quantidade)}`;
+      if (item.tipo === 'combo') return `${principal}\n   (${formatComposicao(item.composicao)})`;
+      return principal;
+    });
     const msg = `Oi! Vim pelo cardápio e quero fazer esse pedido:\n\n${linhas.join('\n')}\n\nTotal: ${brl(cartTotal())}`;
     window.open(wa(msg), '_blank');
   }
