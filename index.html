@@ -160,6 +160,7 @@
   @media (min-width: 1000px) { .size-row { max-width: 460px; } .size-pill { padding: 13px 8px; font-size: var(--fs-md); } }
   .size-pill { flex: 1; text-align: center; padding: 11px 6px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--creme); cursor: pointer; font-size: var(--fs-base); min-height: 44px; }
   .size-pill .sp-label { font-weight: 700; display: block; }
+  .size-pill .sp-peso { font-weight: 400; font-size: var(--fs-2xs); color: var(--ink-soft); }
   .size-pill .sp-price { font-size: var(--fs-xs); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
   .size-pill.active { border-color: var(--caramelo); background: var(--caramelo-fill); }
   .size-pill.active .sp-price { color: var(--caramelo); font-weight: 700; }
@@ -377,7 +378,7 @@ const CARDAPIO_DATA = {
       descricao:"A receita que começou tudo: leite condensado e calda de caramelo no ponto, levemente amarga, sobre uma massa bem lisa.",
       semLactoseDisponivel:true,
       tamanhos:[
-        { id:"mini", label:"Potinho", peso:"100g", preco:10.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias",
+        { id:"mini", label:"Potinho", peso:"120g", preco:10.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias",
           notaMetodo:"Firma na geladeira em vez de ir ao forno. Por isso fica mais sedoso e leve que o assado." },
         { id:"500g", label:"500g", peso:"500g", preco:34.90, metodo:"Assado em banho-maria", alergenos:"Contém leite e ovos", validade:"3–4 dias" },
         { id:"1kg", label:"1kg", peso:"1000g", preco:66.90, metodo:"Assado em banho-maria", alergenos:"Contém leite e ovos", validade:"3–4 dias" }
@@ -390,7 +391,7 @@ const CARDAPIO_DATA = {
       descricao:"Leite condensado, creme de leite, leite integral e leite em pó na mesma receita. Fica mais encorpado que o tradicional, com sabor de leite em camadas.",
       semLactoseDisponivel:true,
       tamanhos:[
-        { id:"mini", label:"Potinho", peso:"100g", preco:12.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
+        { id:"mini", label:"Potinho", peso:"120g", preco:12.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
         { id:"500g", label:"500g", peso:"500g", preco:37.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
         { id:"1kg", label:"1kg", peso:"1000g", preco:72.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" }
       ]
@@ -402,7 +403,7 @@ const CARDAPIO_DATA = {
       descricao:"Bem sedoso, feito com leite em pó. O gosto de leite fica limpo na colher, sem disputar espaço com a calda.",
       semLactoseDisponivel:true,
       tamanhos:[
-        { id:"mini", label:"Potinho", peso:"100g", preco:12.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
+        { id:"mini", label:"Potinho", peso:"120g", preco:12.00, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
         { id:"500g", label:"500g", peso:"500g", preco:40.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" },
         { id:"1kg", label:"1kg", peso:"1000g", preco:78.90, metodo:"Cremoso, sem forno", alergenos:"Contém leite", validade:"5–6 dias" }
       ]
@@ -676,7 +677,7 @@ const CARDAPIO_DATA = {
     const row = document.getElementById('sizeRow');
     row.innerHTML = s.tamanhos.map(t => `
       <div class="size-pill ${t.id === state.tamanhoId ? 'active' : ''}" data-tam="${t.id}">
-        <span class="sp-label">${t.label}</span>
+        <span class="sp-label">${t.label}${t.peso === '120g' ? ' <span class="sp-peso">120g</span>' : ''}</span>
         <span class="sp-price">${brl(t.preco)}</span>
       </div>
     `).join('');
@@ -737,7 +738,7 @@ const CARDAPIO_DATA = {
             <div class="combo-sabor-group">
               <span class="combo-sabor-nome">${s.nome}</span>
               <div class="combo-sabor-row">
-                <span class="combo-sabor-variant-label">Tradicional</span>
+                <span class="combo-sabor-variant-label">Com lactose</span>
                 <div class="qty-stepper qty-stepper-sm">
                   <button type="button" class="qty-btn" data-combo="${c.id}" data-sabor="${s.id}" data-variant="normal" data-delta="-1" aria-label="Diminuir ${s.nome}">−</button>
                   <span class="qty-value">${item.normal}</span>
